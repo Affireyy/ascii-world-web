@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+{% block main %}
+
+<!-- Hero -->
+<section class="hero">
+  <canvas class="hero-canvas" id="heroCanvas" aria-hidden="true"></canvas>
+  <div class="wrap hero-in">
+    <p class="eyebrow">Live wallpapers for macOS</p>
+    <h1>Your desktop,<br>drawn in <span class="accent">ASCII</span>.</h1>
+    <p class="lead">Gardens that grow and wilt, storms with branching lightning, a starfield, eight planets and a snowy village where elves build a snowman. All made of text, all moving, all behind your icons.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="{{ url_for('download') }}" data-download>Download for macOS <span class="btn-sub" id="dlVersion"></span></a>
+      <a class="btn" href="#try">Try it in your browser</a>
+      <a class="btn btn-ghost" href="{{ repo_url }}" rel="noopener">View the source</a>
+    </div>
+    <p class="muted small" id="reqLine">macOS 13 or later &middot; Apple silicon and Intel &middot; no account, no tracking</p>
+  </div>
+</section>
+
+<!-- Try it -->
+<section class="section" id="try">
+  <div class="wrap">
+    <p class="eyebrow">Try it</p>
+    <h2>Pick a wallpaper. Right here.</h2>
+    <p class="section-lead">This is a small in-browser version of the app: four wallpapers, the same menu, the same options. Click the <span class="flower">&#10047;</span> in the fake menu bar. The real app is richer and runs on your actual desktop.</p>
+
+    <div class="desk" id="desk">
+      <div class="menubar">
+        <span class="mb-left"><span class="apple" aria-hidden="true"></span><b>Finder</b><span>File</span><span>Edit</span><span>View</span></span>
+        <span class="mb-right">
+          <button class="menu-icon" id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-controls="menu" title="Ascii World menu">&#10047;</button>
+          <span id="mbClock">9:41</span>
+        </span>
+      </div>
+      <canvas id="demoCanvas" role="img" aria-label="Live ASCII wallpaper demo"></canvas>
+      <div class="desk-icons" aria-hidden="true"><span></span><span></span><span></span></div>
+
+      <div class="menu" id="menu" hidden>
+        <div class="menu-group" role="radiogroup" aria-label="Wallpaper" id="mWallpapers"></div>
+        <button class="menu-row menu-more" data-jump="wallpapers" type="button">12 more in the app &hellip;</button>
+        <hr>
+        <div class="menu-group">
+          <p class="menu-label" id="mOptLabel">Wallpaper Options</p>
+          <div class="chips" id="mOptions"></div>
+        </div>
+        <div class="menu-group" id="mTreeGroup" hidden>
+          <p class="menu-label">Tree lights</p>
+          <div class="chips" id="mTree"></div>
+        </div>
+        <div class="menu-group" id="mSkyGroup">
+          <p class="menu-label">Time of day</p>
+          <div class="chips" id="mSky"></div>
+        </div>
+        <div class="menu-group">
+          <p class="menu-label">Appearance</p>
+          <div class="chips" id="mLook"></div>
+        </div>
+        <hr>
+        <button class="menu-row" id="mPause" type="button"><span>Pause</span><kbd>P</kbd></button>
+        <button class="menu-row" id="mRestart" type="button"><span>Restart Animation</span><kbd>R</kbd></button>
+        <hr>
+        <label class="menu-row switch"><span>Pause in Low Power Mode</span><input type="checkbox"><i></i></label>
+        <label class="menu-row switch"><span>Pause When Covered</span><input type="checkbox"><i></i></label>
+        <label class="menu-row switch"><span>Start at Login</span><input type="checkbox"><i></i></label>
+        <label class="menu-row switch"><span>Update Automatically</span><input type="checkbox" checked><i></i></label>
+        <hr>
+        <p class="menu-foot">Version <span class="dlv">&middot;</span></p>
+      </div>
+    </div>
+    <p class="caption" id="deskCaption">This menu works.</p>
+  </div>
+</section>
+
+<!-- Wallpapers -->
+<section class="section alt" id="wallpapers">
+  <div class="wrap">
+    <p class="eyebrow">Every wallpaper</p>
+    <h2>Sixteen scenes, all moving.</h2>
+    <p class="section-lead">These are looping animated previews, so loops may not be seamless. Each wallpaper has its own options in the menu.</p>
+
+    <div class="tabs" role="tablist" aria-label="Wallpapers">
+      {% for w in wallpapers %}
+      <button class="tab" role="tab" id="tab-{{ w.id }}" aria-controls="panel" aria-selected="{{ 'true' if loop.first else 'false' }}" data-id="{{ w.id }}" tabindex="{{ 0 if loop.first else -1 }}">{{ w.name }}</button>
+      {% endfor %}
+    </div>
+
+    <div class="gallery" id="panel" role="tabpanel" aria-labelledby="tab-{{ wallpapers[0].id }}">
+      <figure class="shot">
+        <img id="shotImg" src="{{ url_for('static', filename=wallpapers[0].gif) }}" alt="Animated {{ wallpapers[0].name }} wallpaper" width="960" height="540" decoding="async">
+        <div class="shot-missing" id="shotMissing" hidden>Preview not available</div>
+      </figure>
+      <div class="shot-info">
+        <h3 id="shotName">{{ wallpapers[0].name }}</h3>
+        <p id="shotBlurb">{{ wallpapers[0].blurb }}</p>
+        <div id="shotOpts"></div>
+        <ul class="tags" id="shotTags"></ul>
+      </div>
+    </div>
+    <script type="application/json" id="wallpaperData">{{ wallpapers | tojson }}</script>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="section" id="features">
+  <div class="wrap">
+    <p class="eyebrow">What it does</p>
+    <h2>Quiet, careful, and a little alive.</h2>
+    <div class="feature-grid">
+      <article class="feature"><h3>Sits behind</h3><p>A borderless window on each display, under your desktop icons. Clicks pass straight through.</p></article>
+      <article class="feature"><h3>Stays yours</h3><p>It never changes your macOS wallpaper setting or the lock screen. Quit it and your normal wallpaper is right there.</p></article>
+      <article class="feature"><h3>Every display</h3><p>One wallpaper window per screen, sized to that display.</p></article>
+      <article class="feature"><h3>Follows the clock</h3><p>Garden, Japanese Landscape and Christmas have a sky that moves through day, dusk and night, or stays where you put it.</p></article>
+      <article class="feature"><h3>Reads the weather</h3><p>Opt in and rain, thunder and snow on the wallpaper follow your real weather, snow layer and all. Or just preview a storm.</p></article>
+      <article class="feature"><h3>Light and dark</h3><p>Dark by default. Choose Light for a bright background with adjusted colors, or follow macOS.</p></article>
+      <article class="feature"><h3>Pauses itself</h3><p>Optionally stops in Low Power Mode, or when a window covers the whole screen. No frames drawn that nobody sees.</p></article>
+      <article class="feature"><h3>Wallpaper browser</h3><p>Open Ascii World&hellip; shows live previews at your display's shape. Browse, then Apply.</p></article>
+      <article class="feature"><h3>Options per wallpaper</h3><p>Disk colors, petal palettes, star styles, planet looks, tree light colors. Each wallpaper remembers its own.</p></article>
+      <article class="feature"><h3>Menu bar only</h3><p>No Dock icon. One flower in the menu bar controls everything, including which wallpapers appear in the menu.</p></article>
+      <article class="feature"><h3>Starts at login</h3><p>One switch, once it is installed in Applications.</p></article>
+      <article class="feature"><h3>Updates itself</h3><p>Checks GitHub releases, installs a newer version and restarts. Or turn it off and check by hand.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- Light on resources -->
+<section class="section alt" id="light">
+  <div class="wrap">
+    <p class="eyebrow">Light on your Mac</p>
+    <h2>Built to be forgotten about.</h2>
+    <div class="cards">
+      <article class="card"><h3>12 frames a second</h3><p>Slow enough to sip power, fast enough to feel alive. Windows macOS reports as hidden are skipped.</p></article>
+      <article class="card"><h3>Two layers</h3><p>The sky is its own gradient layer that only changes when the sky does. Only the characters are redrawn each frame.</p></article>
+      <article class="card"><h3>Glyphs in batches</h3><p>Characters are grouped by color and drawn together, instead of one string per cell.</p></article>
+      <article class="card"><h3>Nothing fetched unless needed</h3><p>Weather is only requested while a weather wallpaper is showing and you've opted in. Otherwise the app stays offline apart from update checks.</p></article>
+    </div>
+    <p class="muted small center">With prereleases enabled, the menu also shows the app's own CPU and memory use so you can check for yourself.</p>
+  </div>
+</section>
+
+<!-- Time & weather -->
+<section class="section" id="sky">
+  <div class="wrap two">
+    <div>
+      <p class="eyebrow">Time of day</p>
+      <h2>The sky keeps time.</h2>
+      <p>Choose <b>Auto</b> and the sky follows your clock: day from 8 to 17, dusk around sunrise and from 17 to 21, night the rest of the time. Or pin it to Day, Dusk or Night. Windows and lanterns glow warmer as it darkens, and snow, hills and trees pick up the light.</p>
+      <div class="swatches" aria-hidden="true"><span class="sw day">Day</span><span class="sw dusk">Dusk</span><span class="sw night">Night</span></div>
+    </div>
+    <div>
+      <p class="eyebrow">Weather</p>
+      <h2>Rain outside, rain inside.</h2>
+      <p>On Garden and Japanese Landscape, rain falls, thunder flashes, and below 0&nbsp;&deg;C rain turns to snow that settles over the whole scene. Preview any of it manually, or opt in to live weather by approximate location or a city you choose. No API key needed, and it's off by default.</p>
+      <p class="muted small">Live weather sends your chosen location to Open-Meteo. <a href="{{ url_for('privacy') }}#weather">Exactly what is sent</a>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Install -->
+<section class="section alt" id="install">
+  <div class="wrap">
+    <p class="eyebrow">Install</p>
+    <h2>Three steps.</h2>
+    <ol class="steps">
+      <li><h3>Download</h3><p>Get <code>AsciiWorld.dmg</code> from the latest release. Needs macOS 13 or later.</p></li>
+      <li><h3>Drag to Applications</h3><p>Open the disk image, drag <b>Ascii World</b> onto <b>Applications</b>, then open it from there. It is ad-hoc signed and not notarized, so macOS may warn the first time: Control-click the app and choose Open.</p></li>
+      <li><h3>Click the flower</h3><p>Find <span class="flower">&#10047;</span> in the menu bar and pick a wallpaper.</p></li>
+    </ol>
+    <div class="cta center-row">
+      <a class="btn btn-primary" href="{{ url_for('download') }}" data-download>Download <span class="btn-sub" id="dlVersion2"></span></a>
+      <a class="btn" href="{{ url_for('changelog') }}">All releases</a>
+    </div>
+
+    <h3 class="sub">Or build it yourself</h3>
+    <p>You'll need Apple's Command Line Tools (<code>xcode-select --install</code>). The script builds a universal app and opens the disk image.</p>
+    <div class="code"><pre><code id="buildCmd">git clone {{ repo_url }}.git
+cd ascii-world
+bash build.sh</code></pre><button class="copy" data-copy="buildCmd" type="button">Copy</button></div>
+    <p class="muted small">Prefer no gallery, with every wallpaper in the menu? Run <code>GUI=0 bash build.sh</code>.</p>
+  </div>
+</section>
+
+<!-- Updates -->
+<section class="section" id="updates">
+  <div class="wrap two">
+    <div>
+      <p class="eyebrow">Updates</p>
+      <h2>Stays current on its own.</h2>
+      <p>With <b>Update Automatically</b> on, the app checks about 15 seconds after launch and then every 6 hours, installs a newer release and restarts. Downloads are checked against the SHA-256 that GitHub reports.</p>
+      <p>Want to help test? Switch on <b>Include Prerelease Updates</b> to get beta builds early. Turning it off later doesn't downgrade you.</p>
+    </div>
+    <div class="note">
+      <h3>Good to know</h3>
+      <ul>
+        <li>Only a published release updates installed apps. Pushing code doesn't.</li>
+        <li>The app isn't signed with a Developer ID, so the checksum won't help if someone took over the GitHub account or repo.</li>
+        <li>Updating needs the app in a place your account can write to, like Applications.</li>
+        <li>Every release, with notes, is on the <a href="{{ url_for('changelog') }}">releases page</a>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="section alt" id="faq">
+  <div class="wrap narrow">
+    <p class="eyebrow">FAQ</p>
+    <h2>Questions people ask.</h2>
+    <details><summary>Does it replace my macOS wallpaper?</summary><p>No. It draws a window above your normal wallpaper and below your icons. Your wallpaper setting and the lock screen are untouched, and quitting the app reveals them again.</p></details>
+    <details><summary>Is there a Windows, Linux or iPhone version?</summary><p>Not at the moment. Ascii World is a macOS app and needs macOS 13 or later.</p></details>
+    <details><summary>Will it drain my battery?</summary><p>It's designed not to: it runs at 12 fps, skips hidden windows, and can pause in Low Power Mode or whenever a window covers the screen. Both pause options are off by default, so turn them on if battery life matters to you.</p></details>
+    <details><summary>Why does macOS warn me when I open it?</summary><p>The app is ad-hoc signed but not notarized with a Developer ID. Control-click it and choose Open, or allow it in System Settings under Privacy &amp; Security.</p></details>
+    <details><summary>Does it collect data or track me?</summary><p>No accounts, analytics or crash reporting. The only network traffic is update checks to GitHub, and weather if you turn it on. Details are on the <a href="{{ url_for('privacy') }}">privacy page</a>.</p></details>
+    <details><summary>Can I choose which wallpapers show in the menu?</summary><p>Yes. In the browser's settings, pick which wallpapers appear in the menu bar. All of them stay available in the browser.</p></details>
+    <details><summary>The strip at the top looks blurry.</summary><p>macOS draws the menu bar. The app keeps the area behind it free of characters, so check your menu bar background and the Reduce transparency setting.</p></details>
+    <details><summary>How do I uninstall it?</summary><p>Turn off Start at Login, choose Quit Ascii World, then drag the app from Applications to the Trash.</p></details>
+    <details><summary>Can I ask for a wallpaper?</summary><p>Please do. Open an issue on <a href="{{ repo_url }}/issues" rel="noopener">GitHub</a>.</p></details>
+  </div>
+</section>
+
+<!-- Closing CTA -->
+<section class="section closing">
+  <div class="wrap center">
+    <h2>Let it grow.</h2>
+    <div class="cta center-row">
+      <a class="btn btn-primary" href="{{ url_for('download') }}" data-download>Download for macOS <span class="btn-sub" id="dlVersion3"></span></a>
+      <a class="btn" href="{{ repo_url }}" rel="noopener">Source on GitHub</a>
+    </div>
+    <p class="muted small">macOS 13 or later &middot; Apple silicon and Intel</p>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/demo.js') }}" defer></script>
+{% endblock %}

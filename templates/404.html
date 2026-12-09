@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Something went wrong' if error else 'Page not found' }}: Ascii World{% endblock %}
+{% block main %}
+<section class="section">
+  <div class="wrap narrow center">
+    <pre class="ascii-art" aria-hidden="true">  .  *  .   '  .
+ *    .   _  .  *
+  '  .  (_)   .
+ .   *   |  '   .
+  ,  .  \|/  .  ,</pre>
+    <h1>{{ 'Something went wrong' if error else 'Nothing grows here' }}</h1>
+    <p class="lead">{{ "The server hit a snag. Try again in a moment." if error else "That page doesn't exist." }}</p>
+    <div class="cta center-row"><a class="btn btn-primary" href="{{ url_for('index') }}">Back to the garden</a></div>
+  </div>
+</section>
+{% endblock %}

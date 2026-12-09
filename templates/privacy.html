@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Privacy: Ascii World{% endblock %}
+{% block desc %}Ascii World collects no personal data. Here is exactly which network requests the app and this website make, and why.{% endblock %}
+{% block main %}
+<article class="doc wrap narrow">
+  <p class="eyebrow">Privacy</p>
+  <h1>Privacy policy</h1>
+  <p class="muted">Last updated {{ updated }}</p>
+
+  <h2>The short version</h2>
+  <ul class="plain">
+    <li>Ascii World has no accounts, no analytics, no advertising and no crash reporting.</li>
+    <li>Your settings stay on your Mac.</li>
+    <li>The app only talks to the internet to check for updates, and to fetch weather if you turn that on.</li>
+    <li>This website sets no cookies and loads nothing from third parties.</li>
+  </ul>
+
+  <h2 id="app">The app</h2>
+  <h3>What stays on your Mac</h3>
+  <p>Your chosen wallpaper, each wallpaper's options, appearance, pause settings, the menu selection, a saved city (if you set one) and your update preferences are stored locally in the app's preferences on your Mac. None of it is sent to us. We have no server for the app to send it to.</p>
+
+  <h3>Network requests the app makes</h3>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>When</th><th>Who it talks to</th><th>What for</th></tr></thead>
+    <tbody>
+      <tr><td>Update checks, if <b>Update Automatically</b> is on (about 15 seconds after launch, then every 6 hours) or when you choose <b>Check for Updates&hellip;</b></td>
+          <td>GitHub (<code>github.com</code> and its release download servers)</td>
+          <td>Finds the newest release of this project and downloads it. GitHub sees your IP address and the request, as any website would.</td></tr>
+      <tr id="weather"><td>Live weather, only if you opt in, roughly every 15 minutes while a weather wallpaper is animating</td>
+          <td><b>ipwho.is</b>, with <b>ipapi.co</b> as a fallback</td>
+          <td>Turns your IP address into an approximate location. Skipped if you set a city by hand.</td></tr>
+      <tr><td>Live weather, or city search in <b>Set City&hellip;</b></td>
+          <td><b>Open-Meteo</b></td>
+          <td>Receives the chosen location (approximate coordinates, or the city name you type) and returns weather and city matches.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Weather is <b>off by default</b>. The app only asks for weather while Garden or Japanese Landscape is on screen, animating, and live weather is enabled. Choosing a rain, thunderstorm or snow preview needs no network at all. <b>Use My Location</b> clears a saved city and enables live weather.</p>
+  <p>Those services are run by other companies and have their own privacy policies. We don't control what they do with the requests they receive.</p>
+
+  <h3>What the app does not do</h3>
+  <ul class="plain">
+    <li>No analytics, telemetry, tracking identifiers or crash reports.</li>
+    <li>It does not read your files, windows' contents, screen, camera, microphone, contacts or location services. The approximate location for weather comes from your IP address, not from macOS Location Services.</li>
+    <li>With <b>Pause When Covered</b> on, it checks the size and position of windows on your screen to see whether one covers a display. It does not read what is in them, and nothing leaves your Mac.</li>
+  </ul>
+
+  <h2 id="website">This website</h2>
+  <ul class="plain">
+    <li><b>No cookies</b> and no local storage are used for tracking. The live demo keeps its state only in memory while the page is open.</li>
+    <li><b>No analytics</b> and no third-party scripts, fonts, images, embeds or tracking pixels. Everything on this site is served from this site.</li>
+    <li><b>Server logs.</b> Like any web server, this one may record standard request details (IP address, time, page requested, browser user agent) in access logs, used only to keep the site running and secure. The site's code does not copy them anywhere else or sell or share them.</li>
+    <li><b>Download button.</b> It redirects you to the release file on GitHub. From that point GitHub's privacy policy applies. To show the current version number, this site's server (not your browser) asks GitHub for release information and caches the answer. Your visit isn't passed along with that request.</li>
+    <li><b>Links out.</b> The GitHub links leave this site, and the destination's own policy applies.</li>
+  </ul>
+
+  <h2>Children</h2>
+  <p>Ascii World is not directed at children and we don't knowingly collect personal information from anyone.</p>
+
+  <h2>Changes to this policy</h2>
+  <p>If the app or site starts doing something new with data, this page will be updated first and the date above will change. The full history is public in the <a href="{{ repo_url }}" rel="noopener">project repository</a>.</p>
+
+  <h2>Contact</h2>
+  <p>Questions or concerns? Open an issue at <a href="{{ repo_url }}/issues" rel="noopener">{{ repo_url }}/issues</a>.</p>
+</article>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Releases: Ascii World{% endblock %}
+{% block desc %}Every Ascii World release, with notes.{% endblock %}
+{% block main %}
+<article class="doc wrap narrow">
+  <p class="eyebrow">Releases</p>
+  <h1>What's new</h1>
+  {% if releases %}
+    <p class="muted">Pulled from GitHub releases. Betas are marked.</p>
+    {% for r in releases %}
+    <section class="release">
+      <h2>{{ r.name }} {% if r.prerelease %}<span class="pill">beta</span>{% endif %}</h2>
+      <p class="muted small">{{ r.date }}{% if r.dmg_mb %} &middot; {{ r.dmg_mb }} MB{% endif %}
+        &middot; <a href="{{ r.url }}" rel="noopener">View on GitHub</a>
+        {% if r.dmg_url %}&middot; <a href="{{ r.dmg_url }}" rel="noopener">Download .dmg</a>{% endif %}</p>
+      {% if r.notes %}<pre class="notes">{{ r.notes }}</pre>{% endif %}
+    </section>
+    {% endfor %}
+  {% else %}
+    <p>{% if ok %}No releases have been published yet.{% else %}The release list can't be loaded right now.{% endif %}
+       You can always see them on <a href="{{ releases_url }}" rel="noopener">GitHub</a>.</p>
+  {% endif %}
+</article>
+{% endblock %}

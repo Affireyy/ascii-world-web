@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Terms: Ascii World{% endblock %}
+{% block desc %}Plain-language terms for using the Ascii World app and website.{% endblock %}
+{% block main %}
+<article class="doc wrap narrow">
+  <p class="eyebrow">Terms</p>
+  <h1>Terms of use</h1>
+  <p class="muted">Last updated {{ updated }}</p>
+
+  <p>These terms are short on purpose. By downloading or using Ascii World (the app) or this website, you agree to them.</p>
+
+  <h2>The software</h2>
+  <p>Ascii World is a public open-source project. Its source code is on <a href="{{ repo_url }}" rel="noopener">GitHub</a>, and the terms under which you may copy, modify and share that code are in the repository. Where these terms and the repository's licence differ on the code, the licence wins.</p>
+
+  <h2>No warranty</h2>
+  <p>The app is provided <b>"as is"</b> and "as available", without warranties of any kind. It is a hobby-scale project: it can have bugs, and releases (especially prereleases) may be less reliable. To the fullest extent the law allows, the maintainers aren't liable for any loss or damage from using it, including lost data, display problems or battery use.</p>
+
+  <h2>Updates</h2>
+  <p>With automatic updates on, the app installs newer releases from the project's GitHub page. The app isn't signed with an Apple Developer ID or notarized, so you are trusting the project's GitHub account and repository. Turn automatic updates off at any time in the menu.</p>
+
+  <h2>Third-party services</h2>
+  <p>Update checks use GitHub, and optional live weather uses ipwho.is, ipapi.co and Open-Meteo. Those services have their own terms and availability, and the app may stop working with them if they change. See the <a href="{{ url_for('privacy') }}">privacy policy</a> for exactly what is sent.</p>
+
+  <h2>Acceptable use</h2>
+  <p>Don't use this site to attack or overload it, and don't repackage the app in a way that misleads people about who made it. Apple, macOS and other names mentioned are trademarks of their owners, and this project isn't affiliated with or endorsed by them.</p>
+
+  <h2>Changes</h2>
+  <p>These terms may change. The date above shows the latest version, and the history is public in the repository.</p>
+
+  <h2>Contact</h2>
+  <p>Open an issue at <a href="{{ repo_url }}/issues" rel="noopener">{{ repo_url }}/issues</a>.</p>
+</article>
+{% endblock %}
