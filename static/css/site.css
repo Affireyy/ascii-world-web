@@ -72,6 +72,10 @@ p { margin: 0 0 1em; }
 .desk[data-sky="dusk"] { background: linear-gradient(0deg, #7a3456, #1d1238); }
 .desk[data-sky="night"] { background: linear-gradient(0deg, #141b35, #05060f); }
 .desk[data-sky="plain"] { background: #000; }
+.desk[data-sky="canopy"] { background: linear-gradient(0deg, #0f3019, #0a2c48 45%, #03060b); }
+.desk[data-sky="canopy"][data-tone="midday"] { background: linear-gradient(0deg, #11361b, #0a3050 45%, #03070c); }
+.desk[data-sky="canopy"][data-tone="golden"] { background: linear-gradient(0deg, #12361a, #0a2b3a 45%, #04060a); }
+.desk[data-sky="canopy"][data-tone="evening"] { background: linear-gradient(0deg, #081a0e, #061a2c 45%, #02040a); }
 .desk[data-look="light"][data-sky="plain"] { background: #f7f6f2; }
 #demoCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .menubar { position: absolute; z-index: 3; inset: 0 0 auto 0; height: 28px; display: flex; justify-content: space-between; align-items: center; padding: 0 12px; background: rgba(0, 0, 0, .28); backdrop-filter: blur(10px); font: 500 .8rem var(--sans); color: #fff; }

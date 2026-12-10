@@ -58,6 +58,7 @@
       if (/Time of day/.test(w.options_label || '')) t.push('Sky follows the clock');
       if (w.weather) t.push('Weather aware');
       if (w.id === 'christmas') t.push('Snow on its own layer');
+      if (w.id === 'the-canopy') t.push('Gradient backdrop');
       t.push(w.group === 'Planets' ? 'Planet' : 'Scene');
       t.forEach(x => { const li = document.createElement('li'); li.textContent = x; tags.appendChild(li); });
     }

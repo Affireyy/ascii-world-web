@@ -61,6 +61,14 @@ WALLPAPERS = [
         "extra": ["Multicolor", "Warm White", "Cool White", "Red", "Green", "Blue", "Gold", "Rainbow Chase"],
         "weather": False, "group": "Scenes",
     },
+    {
+        "id": "the-canopy", "name": "The Canopy",
+        "blurb": "An empty swing under willow leaves beside a lake. Shafts of sunlight slant through gaps in the "
+                 "foliage, willow fronds sway, the water sparkles and a few leaves drift down. A soft "
+                 "green-to-blue gradient sits behind the text.",
+        "options": ["Morning", "Midday", "Golden Hour", "Evening"], "options_label": "Light",
+        "weather": False, "group": "Scenes",
+    },
 ]
 
 PLANET_BLURBS = {

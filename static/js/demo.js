@@ -1,4 +1,4 @@
-// A small in-browser version of Ascii World: four wallpapers, the same menu, the same options.
+// A small in-browser version of Ascii World: five wallpapers, the same menu, the same options.
 // Everything is drawn as text on a canvas at 12 frames a second. Nothing is stored or sent.
 (() => {
   'use strict';
@@ -361,7 +361,160 @@
     };
   }
 
-  const SCENES = { petal: petalScene, rain: rainScene, stars: starsScene, xmas: christmasScene };
+
+  // ------------------------------------------------------------------ the canopy
+  function canopyScene(cols, rows) {
+    const HEX = [0x0A2410, 0x123D1B, 0x1C5E27, 0x2E8B3A, 0x5FB834, 0x9BD93F, 0xD3EB5A,
+      0x7FA82E, 0xA5CB3C, 0xC6E05A, 0xE0EF86, 0x8FD9D6, 0xCBF5F2, 0xF2FFFF,
+      0x3B2414, 0x5C3B22, 0x82573A, 0xB08558,
+      0x0E5560, 0x137B86, 0x1FA3A8, 0x3CC8C4, 0x7EE6E0, 0x4B5C70, 0x6A7C92, 0x8C9DB2,
+      0x0E3318, 0x1B6029, 0x32A044, 0x68CC48, 0xA4E65A, 0xFFFFFF, 0xCFFFFC,
+      0xF4E6C0, 0xE8C47E, 0xB88445, 0xBCDCD2];
+    const FOL = 0, WIL = 7, GLOW = 11, TRK = 14, WAT = 18, HAZ = 23, GRS = 26, SPK = 31, ROPE = 33, SHAFT = 36;
+    const GROUPS = [[FOL, 7], [WIL, 4], [GLOW, 3], [TRK, 4], [WAT, 5], [HAZ, 3], [GRS, 5], [SPK, 2], [ROPE, 3], [SHAFT, 1]];
+    const NONE = 0, CAN = 1, GAP = 2, TRUNK = 3, HAZE = 4, WATER = 5, GRASS = 6;
+    const LIGHTS = {
+      Morning: { t: [1, 1, 1], shafts: 1.3 }, Midday: { t: [1.06, 1.08, 1], shafts: .7 },
+      'Golden Hour': { t: [1.18, .98, .7], shafts: 1.6 }, Evening: { t: [.55, .66, .98], shafts: .55 }
+    };
+    const LEAF = ['#%&@', '%&8@', '8o%&', 'o8*&', '*o"^', '"^~*', '\'"`~'];
+    const GSETS = ['#%&"', '"vw%', '"^vy', '"\',^', '\'".,'];
+    const STRAND = '|!l:i';
+    const GAPS = [[.10, .06, .07, .07], [.22, .12, .045, .06], [.05, .22, .035, .07], [.30, .04, .05, .045]];
+    const n = cols * rows, c = cols, r = rows;
+    let inks = [], shafts = 1.3, t = 0;
+    const setLight = name => {
+      const L = LIGHTS[name] || LIGHTS.Morning; shafts = L.shafts;
+      inks = HEX.map(h => { const f = (sh, m) => Math.round(Math.min(1, ((h >> sh) & 255) / 255 * m) * 255); return `rgb(${f(16, L.t[0])},${f(8, L.t[1])},${f(0, L.t[2])})`; });
+    };
+    setLight('Morning');
+    const unit = (x, y, sa = 0) => (hash(x, y, sa) % 1000) / 1000;
+    const depthf = fx => .22 + .06 * Math.sin(fx * 9 + 1) + .035 * Math.sin(fx * 23 + 2) + Math.max(0, .24 - fx) * .55 + Math.max(0, fx - .80);
+    const lit = (ink, by) => { for (const [s0, k] of GROUPS) if (ink >= s0 && ink < s0 + k) return Math.min(s0 + k - 1, ink + by); return ink; };
+    const ch = new Array(n).fill(' '), co = new Array(n).fill(0);
+    const bc = new Array(n).fill(' '), bi = new Array(n).fill(0), kind = new Array(n).fill(NONE), ph = Array.from({ length: n }, () => R(0, 6.28));
+    const sx = Math.floor(c * .52), by = Math.floor(r * .31), water = [], patch = [];
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      const fx = x / c, fy = y / r, i = y * cols + x, u = unit(x, y), h = hash(x, y, 3);
+      const depth = depthf(fx); let leafy = fy < depth + (u - .5) * .04;
+      if (leafy && fy > depth - .025 && u > .62) leafy = false;
+      if (leafy) {
+        let hole = 2;
+        for (const [gx, gy, rx, ry] of GAPS) hole = Math.min(hole, ((fx - gx) / rx) ** 2 + ((fy - gy) / ry) ** 2);
+        if (hole < 1) { kind[i] = GAP; bi[i] = GLOW + (hole < .35 ? 2 : hole < .7 ? 1 : 0); bc[i] = (hole < .35 ? 'oO0@' : hole < .7 ? ':;+*' : '.:\',')[h % 4]; continue; }
+        const blob = .5 + .25 * Math.sin(fx * 17 + fy * 11) + .25 * Math.sin(fx * 9 - fy * 19 + 1.3);
+        const sun = (1 - fx) * .35 + (1 - Math.min(1, fy / Math.max(depth, .05))) * .3;
+        const sh = clamp(Math.floor((blob * .55 + sun + (u - .5) * .35) * 6.5), 0, 6);
+        kind[i] = CAN; bi[i] = FOL + sh; bc[i] = LEAF[sh][h % 4]; continue;
+      }
+      const te = .895 + .012 * Math.sin(fy * 7 + 1) - (fy > .78 ? (fy - .78) * .38 : 0);
+      const br = (y === by || y === by + 1) && fx >= .47;
+      if (fx >= te || br) {
+        kind[i] = TRUNK;
+        if (br && fx < te) { const top = y === by; bi[i] = TRK + (top ? (u > .4 ? 2 : 3) : (u > .5 ? 1 : 0)); bc[i] = top ? (u > .5 ? '=' : '#') : (u > .5 ? '#' : '%'); }
+        else {
+          const e = (fx - te) * c, sh = e < 1.5 ? 3 : e < 3 ? (u > .5 ? 2 : 1) : (u > .85 ? 1 : 0), g = Math.floor(u * 100);
+          bi[i] = TRK + sh; bc[i] = g < 40 ? '|' : g < 65 ? '#' : g < 80 ? '%' : g < 90 ? '!' : 'l';
+        }
+        continue;
+      }
+      const hill = .31 + .03 * Math.sin(fx * 5 + 2) + .015 * Math.sin(fx * 13), shore = .72 + .02 * Math.sin(fx * 7) + (u - .5) * .02;
+      if (fy >= shore) {
+        const strip = Math.sin((x - y * .7) * .55); let sh = strip > .8 ? 4 : strip > .2 ? 3 : 2;
+        const p1 = ((fx - .8) / .28) ** 2 + ((fy - .88) / .22) ** 2, p2 = ((fx - .43) / .1) ** 2 + ((fy - .93) / .06) ** 2;
+        if (p2 < 1 || p1 < .5) sh = 0; else if (p1 < 1) sh = 1;
+        if (u > .9) sh++; else if (u < .1) sh--;
+        sh = clamp(sh, 0, 4); kind[i] = GRASS; bi[i] = GRS + sh; bc[i] = GSETS[sh][h % 4];
+      } else if (fy >= .41) {
+        const tt = (fy - .41) / Math.max(.01, shore - .41); let sh = clamp(Math.floor(tt * 4.2 + (u - .5) * 1.2), 0, 4);
+        const gx = (fx - .35) / .15, gy = (fy - .58) / .075, glow = 1 - Math.sqrt(gx * gx + gy * gy);
+        if (glow > .45) sh = 4; else if (glow > 0) sh = Math.max(sh, 3);
+        kind[i] = WATER; bi[i] = WAT + sh; bc[i] = '~'; water.push(i); if (glow > 0) patch.push(i);
+      } else if (fy >= hill) {
+        kind[i] = HAZE; const near = fy - hill < .03; bi[i] = HAZ + (near ? 2 : u > .5 ? 1 : 0); bc[i] = near ? '.' : '.:-:'[h % 4];
+      } else if (fy > hill - .1 && u < .22) { kind[i] = HAZE; bi[i] = HAZ; bc[i] = '.'; }
+    }
+    const strands = [];
+    for (let x = 0; x < Math.floor(c * .36); x++) {
+      if (hash(x, 0, 11) % 100 >= 62) continue;
+      const top = Math.max(0, Math.floor(depthf(x / c) * r) - 2), u = unit(x, 1, 12);
+      strands.push({ x, top, end: Math.min(rows - 1, Math.max(top + 4, Math.floor(r * (.34 + .13 * u)))), ph: (hash(x, 2, 13) % 628) / 100, seed: hash(x, 3, 14) % 5, tone: 1 + (u > .5 ? 1 : 0) });
+    }
+    for (let x = Math.floor(c * .72); x < Math.floor(c * .88); x++) {
+      if (hash(x, 0, 21) % 100 >= 45) continue;
+      const top = by + 2;
+      strands.push({ x, top, end: Math.min(rows - 1, top + 3 + hash(x, 1, 22) % 6), ph: (hash(x, 2, 23) % 628) / 100, seed: hash(x, 3, 24) % 5, tone: 1 + hash(x, 4, 25) % 2 });
+    }
+    const spark = [];
+    for (let k = 0; k < Math.max(20, cols * rows / 55 | 0); k++) {
+      const pool = k % 5 < 3 && patch.length ? patch : water; if (!pool.length) break;
+      const cell = pick(pool); spark.push({ x: cell % cols, y: Math.floor(cell / cols), ph: R(0, 6.28), rate: R(.8, 2.4), tint: k % 3 === 0 ? 1 : 0 });
+    }
+    const leaves = Array.from({ length: Math.max(3, cols * rows / 1200 | 0) }, () => ({ x: R(0, c), y: R(0, r * .7), vy: R(.8, 1.6), ph: R(0, 6.28), shade: RI(0, 2) }));
+    const put = (x, y, c2, ink) => { if (x >= 0 && x < cols && y >= 0 && y < rows) { ch[y * cols + x] = c2; co[y * cols + x] = ink; } };
+    const text = (x, y, s2, ink) => { for (let k = 0; k < s2.length; k++) if (s2[k] !== ' ') put(x + k, y, s2[k], ink); };
+
+    function drawShafts() {
+      const beams = [];
+      for (const [gx, gy, rx] of GAPS) beams.push([c * gx - r * gy * .8, 2.5 + rx * 30, Math.floor(r * gy), .012]);
+      for (const [fx, wd] of [[.36, 6], [.62, 3.5], [.10, 4]]) beams.push([c * fx, wd, 0, .04]);
+      beams.forEach(([cen, wd, start, sw], idx) => {
+        const breath = .65 + .35 * Math.sin(t * .35 + idx * 1.7), center = cen + Math.sin(t * .07 + idx * 2) * c * sw;
+        for (let y = Math.max(0, start); y < rows; y++) {
+          const mid = center + y * .8, lo = Math.max(0, Math.floor(mid - wd)), hi = Math.min(cols - 1, Math.floor(mid + wd));
+          if (lo > hi) continue;
+          const fade = Math.max(.35, 1 - (y - start) / (r * .9));
+          for (let x = lo; x <= hi; x++) {
+            const k = (1 - Math.abs(x - mid) / wd) * breath * shafts * (.75 + .25 * Math.sin(y * .45 + x * .2 + t * .6)) * fade;
+            if (k < .3) continue;
+            const i = y * cols + x, kd = kind[i];
+            if (kd === CAN) { if (hash(x, y, 9) % 100 < 55) co[i] = lit(co[i], k > .7 ? 3 : 2); }
+            else if (kd === WATER || kd === GRASS || kd === HAZE) co[i] = lit(co[i], k > .75 ? 2 : 1);
+            else if (kd === NONE && k > .5 && hash(x, y, 5) % 3 === 0) { ch[i] = k > .8 ? ':' : '.'; co[i] = SHAFT; }
+          }
+        }
+      });
+    }
+
+    return {
+      options: Object.keys(LIGHTS), sky: false,
+      setOption(o) { setLight(o); },
+      step(dt) {
+        t += dt;
+        for (let i = 0; i < n; i++) {
+          const k = kind[i];
+          if (k === CAN) { const v = Math.sin(t * .55 + ph[i]); ch[i] = bc[i]; co[i] = FOL + clamp(bi[i] - FOL + (v > .85 ? 1 : v < -.85 ? -1 : 0), 0, 6); }
+          else if (k === GAP) { const p = Math.sin(t * .9 + ph[i]); ch[i] = bc[i]; co[i] = bi[i] + (p > .6 && bi[i] < GLOW + 2 ? 1 : 0); }
+          else if (k === WATER) { const v = Math.sin((i % cols) * .45 + Math.floor(i / cols) * 1.3 - t * 1.6 + ph[i] * .3); ch[i] = v > .35 ? '~' : v > -.35 ? '-' : '='; co[i] = bi[i]; }
+          else { ch[i] = bc[i]; co[i] = bi[i]; }
+        }
+        drawShafts();
+        for (const s of spark) { const v = Math.sin(t * s.rate + s.ph); if (v > .55) put(s.x, s.y, v > .9 ? '*' : v > .75 ? '+' : '.', SPK + s.tint); }
+        for (const s of strands) {
+          const span = Math.max(1, s.end - s.top);
+          for (let y = Math.max(0, s.top); y <= Math.max(s.top, s.end) && y < rows; y++) {
+            const prog = (y - s.top) / span, sway = Math.sin(t * .7 + s.ph + y * .07) * (.3 + 1.2 * prog);
+            put(s.x + Math.round(sway), y, y === s.end ? '.' : y > s.end - 2 ? ':' : STRAND[(y + s.seed) % 5], WIL + Math.min(3, s.tone + (prog > .55 ? 1 : 0)));
+          }
+        }
+        for (const l of leaves) {
+          l.y += l.vy * dt; l.x += (1.2 + Math.sin(t * 1.3 + l.ph) * 2.2) * dt;
+          if (l.y > r * .74 || l.x > c) { l.x = R(0, c * .8); l.y = r * .25; }
+          put(Math.floor(l.x), Math.floor(l.y), '\',"'[Math.floor(t * 2 + l.ph * 3) % 3], WIL + l.shade + 1);
+        }
+        const top = by + 2, sy = Math.max(top + 6, Math.floor(r * .77)), th = .085 * Math.sin(t * .75) + .03 * Math.sin(t * 1.9 + 1), sl = Math.tan(th);
+        let sc = sx;
+        for (let y = top; y < sy; y++) { sc = sx + Math.round((y - top) * sl); put(sc - 3, y, ':', ROPE); put(sc + 3, y, ':', ROPE); }
+        text(sc - 4, sy, '[=======]', ROPE + 1); text(sc - 3, sy + 1, '\'-----\'', ROPE + 2);
+        put(Math.floor(c * .44), Math.floor(r * .90 + Math.sin(t * .8) * .8) - 2, '.', SPK);
+      },
+      draw(g) {
+        for (let i = cols; i < n; i++) if (ch[i] !== ' ') { g.ch[i] = ch[i]; g.co[i] = inks[co[i]]; }
+      }
+    };
+  }
+
+  const SCENES = { petal: petalScene, rain: rainScene, stars: starsScene, xmas: christmasScene, canopy: canopyScene };
   if (typeof document === 'undefined') { globalThis.AW = { SCENES, Grid }; return; }
 
   // ------------------------------------------------------------------ engine
@@ -427,7 +580,7 @@
   // ------------------------------------------------------------------ the demo desktop and its menu
   const cv = document.getElementById('demoCanvas'), desk = document.getElementById('desk');
   if (!cv || !desk) return;
-  const WALLPAPERS = [{ id: 'xmas', name: 'Christmas' }, { id: 'petal', name: 'Petal Drift' }, { id: 'rain', name: 'Rainstorm' }, { id: 'stars', name: 'Starry Sky' }];
+  const WALLPAPERS = [{ id: 'xmas', name: 'Christmas' }, { id: 'canopy', name: 'The Canopy' }, { id: 'petal', name: 'Petal Drift' }, { id: 'rain', name: 'Rainstorm' }, { id: 'stars', name: 'Starry Sky' }];
   const state = { wp: 'xmas', opt: {}, tree: 'Multicolor', sky: 'Auto (follows clock)', look: 'System', paused: false };
   const eng = new Engine(cv, 'xmas');
   const $ = id => document.getElementById(id);
@@ -449,11 +602,11 @@
     const isXmas = state.wp === 'xmas', sceneOpts = eng.scene.options || [];
     $('mWallpapers').replaceChildren(...WALLPAPERS.map(w => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'menu-row'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(w.id === state.wp)); b.textContent = w.name;
-      b.addEventListener('click', () => { state.wp = w.id; eng.extra = state.tree; eng.set(w.id); eng.opt = isSky(w.id) ? null : (state.opt[w.id] || null); applyAll(); }); return b;
+      b.addEventListener('click', () => { state.wp = w.id; eng.extra = state.tree; eng.set(w.id); eng.opt = w.id === 'xmas' ? null : (state.opt[w.id] || null); applyAll(); }); return b;
     }));
     $('mOptLabel').textContent = isXmas ? 'Wallpaper Options' : 'Wallpaper Options';
     const optItems = isXmas ? [] : sceneOpts, cur = state.opt[state.wp] || optItems[0];
-    chipRow($('mOptions'), optItems, cur, n => { state.opt[state.wp] = n; eng.opt = n; eng.apply(); eng.render(); refresh(); });
+    chipRow($('mOptions'), optItems, cur, n => { state.opt[state.wp] = n; eng.opt = n; applyAll(); });
     $('mOptions').parentElement.hidden = isXmas;
     $('mTreeGroup').hidden = !isXmas; chipRow($('mTree'), eng.scene.extra || [], state.tree, n => { state.tree = n; eng.extra = n; eng.apply(); eng.render(); refresh(); });
     $('mSkyGroup').hidden = !isXmas; chipRow($('mSky'), ['Auto (follows clock)', 'Day', 'Dusk', 'Night'], state.sky, n => { state.sky = n; applyAll(); refresh(); });
@@ -463,17 +616,18 @@
   const isSky = id => id === 'xmas';
 
   function applyAll() {
-    const sky = isSky(state.wp);
+    const sky = isSky(state.wp), canopy = state.wp === 'canopy';
     eng.skyMode = skyKey(); eng.extra = state.tree;
-    eng.light = !sky && wantsLight();        // like the app: wallpapers with their own sky stay dark
-    desk.dataset.sky = sky ? eng.skyMode : 'plain'; desk.dataset.look = eng.light ? 'light' : 'dark';
+    eng.light = !sky && !canopy && wantsLight();        // like the app: wallpapers with their own sky stay dark
+    desk.dataset.sky = sky ? eng.skyMode : canopy ? 'canopy' : 'plain'; desk.dataset.look = eng.light ? 'light' : 'dark';
+    desk.dataset.tone = canopy ? (state.opt.canopy || 'Morning').split(' ')[0].toLowerCase() : '';
     eng.apply(); eng.render(); refresh();
     $('deskCaption').textContent = sky ? 'This menu works. Try the tree lights and the time of day.' : 'This menu works.';
   }
 
   function setMenu(open) { menu.hidden = !open; btn.setAttribute('aria-expanded', String(open)); if (open) refresh(); }
   btn.addEventListener('click', e => { e.stopPropagation(); setMenu(menu.hidden); });
-  document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target) && e.target !== btn) setMenu(false); });
+  document.addEventListener('click', e => { if (!menu.hidden && !e.composedPath().includes(menu) && e.target !== btn) setMenu(false); });
   document.addEventListener('keydown', e => {
     if (menu.hidden) return;
     if (e.key === 'Escape') { setMenu(false); btn.focus(); }
